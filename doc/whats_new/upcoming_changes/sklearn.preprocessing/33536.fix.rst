@@ -1,0 +1,6 @@
+- :func:`preprocessing.label_binarize` no longer overflows when ``y`` has an
+  unsigned integer dtype and ``neg_label`` is negative (e.g., the default
+  ``neg_label=-1`` in :class:`linear_model.RidgeClassifier`). The output dtype
+  is now always a signed integer type when the input has an unsigned integer
+  dtype.
+  By :user:`Vishnu Kosuri <xovishnukosuri>`.

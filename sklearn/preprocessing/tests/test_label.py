@@ -701,6 +701,22 @@ def test_label_binarize_binary():
     check_binarized_results(y, classes, pos_label, neg_label, expected)
 
 
+@pytest.mark.parametrize("uint_dtype", [np.uint8, np.uint16, np.uint32, np.uint64])
+def test_label_binarize_unsigned_int_no_overflow(uint_dtype):
+    """label_binarize should not overflow when y has unsigned integer dtype.
+
+    Non-regression test for:
+    https://github.com/scikit-learn/scikit-learn/issues/33390
+    """
+    y = np.array([0, 1, 0], dtype=uint_dtype)
+    classes = np.array([0, 1], dtype=uint_dtype)
+    result = label_binarize(y, classes=classes, neg_label=-1, pos_label=1)
+    expected = np.array([[1], [-1], [1]])
+    assert_array_equal(result, expected)
+    # The result dtype should be signed since neg_label=-1 requires a signed type
+    assert np.issubdtype(result.dtype, np.signedinteger)
+
+
 def test_label_binarize_multiclass():
     y = [0, 1, 2]
     classes = [0, 1, 2]

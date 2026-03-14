@@ -2626,3 +2626,23 @@ def test_set_score_request_with_default_scoring(metaestimator, make_dataset):
 
 # End of Metadata Routing Tests
 # =============================
+
+
+@pytest.mark.parametrize("uint_dtype", [np.uint8, np.uint16, np.uint32, np.uint64])
+def test_ridge_classifier_unsigned_int_target(uint_dtype):
+    """RidgeClassifier should produce consistent results regardless of signed-ness of y.
+
+    Non-regression test for:
+    https://github.com/scikit-learn/scikit-learn/issues/33390
+    """
+    X, y = make_classification(n_samples=20, n_features=5, random_state=0)
+    y_signed = y.astype(np.int64)
+    y_unsigned = y.astype(uint_dtype)
+
+    clf_signed = RidgeClassifier().fit(X, y_signed)
+    clf_unsigned = RidgeClassifier().fit(X, y_unsigned)
+
+    df_signed = clf_signed.decision_function(X)
+    df_unsigned = clf_unsigned.decision_function(X)
+
+    np.testing.assert_allclose(df_signed, df_unsigned, rtol=1e-5)
